@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>古代缫丝车模拟 - 工艺复原系统</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <h1>🧵 古代缫丝车模拟</h1>
+        <p class="subtitle">古丝绸工艺复原 | 水温调节 | 匀度分析 | 质量追溯</p>
+    </header>
+
+    <main>
+        <div class="main-grid">
+            <div class="canvas-section">
+                <div class="canvas-container">
+                    <canvas id="simCanvas" width="900" height="560"></canvas>
+                </div>
+
+                <div class="controls-panel">
+                    <div class="control-group temp-control">
+                        <label class="control-label">
+                            <span class="control-icon">🌡️</span>
+                            水温
+                            <span class="control-value" id="tempVal">60</span>°C
+                        </label>
+                        <div class="slider-wrapper">
+                            <div class="temp-indicator" id="tempIndicator"></div>
+                            <input type="range" id="waterTemp" min="30" max="100" value="60" step="1" class="temp-slider">
+                        </div>
+                        <div class="range-labels">
+                            <span class="cold">30°C 低温</span>
+                            <span class="optimal">65°C 最佳</span>
+                            <span class="hot">100°C 高温</span>
+                        </div>
+                        <div class="temp-presets">
+                            <button class="preset-btn" data-temp="45">冷盆法</button>
+                            <button class="preset-btn active" data-temp="60">南缫法</button>
+                            <button class="preset-btn" data-temp="85">北缫法</button>
+                            <button class="preset-btn" data-temp="90">三沸法</button>
+                        </div>
+                    </div>
+
+                    <div class="control-row">
+                        <div class="control-group">
+                            <label class="control-label">
+                                <span class="control-icon">⚡</span>
+                                抽丝速度
+                                <span class="control-value" id="speedVal">50</span>
+                            </label>
+                            <input type="range" id="reelSpeed" min="10" max="100" value="50" step="1">
+                            <div class="range-labels"><span>慢速</span><span>快速</span></div>
+                        </div>
+
+                        <div class="control-group">
+                            <label class="control-label">
+                                <span class="control-icon">🔧</span>
+                                丝线张力
+                                <span class="control-value" id="tensionVal">50</span>
+                            </label>
+                            <input type="range" id="threadTension" min="10" max="100" value="50" step="1">
+                            <div class="range-labels"><span>松弛</span><span>紧绷</span></div>
+                        </div>
+                    </div>
+
+                    <div class="btn-row">
+                        <button id="btnReset" class="btn btn-reset">
+                            <span>🔄</span> 重置模拟
+                        </button>
+                        <button id="btnSnapshot" class="btn btn-snapshot">
+                            <span>📸</span> 保存快照
+                        </button>
+                        <button id="btnAncientMatch" class="btn btn-primary">
+                            <span>🏺</span> 匹配古工艺
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="side-panel">
+                <div class="stats-panel">
+                    <h2>📊 实时数据</h2>
+                    <div class="stats-grid">
+                        <div class="stat-card quality-card">
+                            <div class="stat-icon">✨</div>
+                            <div class="stat-content">
+                                <div class="stat-label">丝线质量</div>
+                                <div class="stat-value" id="statQuality">0</div>
+                                <div class="stat-unit">分</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">📏</div>
+                            <div class="stat-content">
+                                <div class="stat-label">条干匀度</div>
+                                <div class="stat-value" id="statEvenness">100</div>
+                                <div class="stat-unit">%</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">💎</div>
+                            <div class="stat-content">
+                                <div class="stat-label">丝线硬度</div>
+                                <div class="stat-value" id="statHardness">0</div>
+                                <div class="stat-unit">度</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">🔗</div>
+                            <div class="stat-content">
+                                <div class="stat-label">有效张力</div>
+                                <div class="stat-value" id="statEffTension">0</div>
+                                <div class="stat-unit">N</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">📦</div>
+                            <div class="stat-content">
+                                <div class="stat-label">产量速率</div>
+                                <div class="stat-value" id="statYield">0</div>
+                                <div class="stat-unit">g/s</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">🔬</div>
+                            <div class="stat-content">
+                                <div class="stat-label">丝线直径</div>
+                                <div class="stat-value" id="statDiameter">0</div>
+                                <div class="stat-unit">μm</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">🧪</div>
+                            <div class="stat-content">
+                                <div class="stat-label">丝胶溶解</div>
+                                <div class="stat-value" id="statSericin">0</div>
+                                <div class="stat-unit">%</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">✂️</div>
+                            <div class="stat-content">
+                                <div class="stat-label">断丝次数</div>
+                                <div class="stat-value" id="statBreaks">0</div>
+                                <div class="stat-unit">次</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="advice-panel-section">
+                    <h2>💡 工艺建议</h2>
+                    <div id="advicePanel" class="advice-panel">
+                        <div class="advice-item">
+                            <span class="advice-icon">🌡️</span>
+                            <span class="advice-label">水温状态:</span>
+                            <span id="tempAdvice" class="advice-value">正在监测...</span>
+                        </div>
+                        <div class="advice-item">
+                            <span class="advice-icon">🔧</span>
+                            <span class="advice-label">张力状态:</span>
+                            <span id="tensionAdvice" class="advice-value">正在监测...</span>
+                        </div>
+                        <div class="advice-item">
+                            <span class="advice-icon">📊</span>
+                            <span class="advice-label">温度质量分:</span>
+                            <span id="tempQuality" class="advice-value">0</span>
+                        </div>
+                        <div class="advice-item trend-item">
+                            <span class="advice-icon">📈</span>
+                            <span class="advice-label">质量趋势:</span>
+                            <span id="qualityTrend" class="advice-value">计算中...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="charts-section">
+            <div class="chart-card">
+                <h2>📈 温度-质量历史曲线</h2>
+                <div class="chart-container">
+                    <canvas id="chartCanvas" width="1160" height="220"></canvas>
+                </div>
+                <div class="chart-legend">
+                    <span class="legend-item"><span class="legend-dot" style="background:#ff9f43"></span>水温 (°C)</span>
+                    <span class="legend-item"><span class="legend-dot" style="background:#2ecc71"></span>丝质 (分)</span>
+                    <span class="legend-item"><span class="legend-dot" style="background:#3498db"></span>条干 (%)</span>
+                    <span class="legend-item"><span class="legend-dot" style="background:#e74c3c"></span>硬度 (度)</span>
+                </div>
+            </div>
+
+            <div class="chart-card evenness-card">
+                <h2>� 匀度分析曲线</h2>
+                <div class="chart-container">
+                    <canvas id="evennessCanvas" width="1160" height="180"></canvas>
+                </div>
+                <div class="evenness-stats">
+                    <div class="evenness-stat">
+                        <span class="stat-label">CV值:</span>
+                        <span id="cvValue" class="stat-value">-</span>
+                        <span class="stat-unit">%</span>
+                    </div>
+                    <div class="evenness-stat">
+                        <span class="stat-label">匀度等级:</span>
+                        <span id="cvGrade" class="stat-value">-</span>
+                    </div>
+                    <div class="evenness-stat">
+                        <span class="stat-label">平均直径:</span>
+                        <span id="diameterMean" class="stat-value">-</span>
+                        <span class="stat-unit">μm</span>
+                    </div>
+                    <div class="evenness-stat">
+                        <span class="stat-label">直径标准差:</span>
+                        <span id="diameterStd" class="stat-value">-</span>
+                        <span class="stat-unit">μm</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="ancient-silk-section">
+            <div class="ancient-header">
+                <h2>🏺 古代丝绸工艺数据库</h2>
+                <div class="ancient-filters">
+                    <button class="filter-btn active" data-dynasty="all">全部</button>
+                    <button class="filter-btn" data-dynasty="汉代">汉代</button>
+                    <button class="filter-btn" data-dynasty="唐代">唐代</button>
+                    <button class="filter-btn" data-dynasty="宋代">宋代</button>
+                    <button class="filter-btn" data-dynasty="明代">明代</button>
+                    <button class="filter-btn" data-dynasty="清代">清代</button>
+                </div>
+            </div>
+            <div id="ancientSilkList" class="ancient-silk-grid">
+            </div>
+        </div>
+
+        <div class="snapshots-section">
+            <h2>� 丝质快照记录</h2>
+            <div class="snapshot-controls">
+                <button id="btnClearSnapshots" class="btn btn-small">清空快照</button>
+                <button id="btnExportData" class="btn btn-small btn-primary">导出数据</button>
+            </div>
+            <div id="snapshotList" class="snapshot-list">
+                <p class="empty-msg">暂无快照，点击"保存快照"按钮记录当前状态</p>
+            </div>
+        </div>
+    </main>
+
+    <div id="ancientMatchModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" id="closeModal">&times;</span>
+            <h2>🏺 古代工艺匹配分析</h2>
+            <div id="matchResults" class="match-results">
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>古代缫丝工艺复原系统 | 基于《天工开物》《梓人遗制》等历史文献</p>
+    </footer>
+
+    <script src="js/model.js"></script>
+    <script src="js/renderer.js"></script>
+    <script src="js/evennessChart.js"></script>
+    <script src="js/qualityChart.js"></script>
+    <script src="js/ancientSilk.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
